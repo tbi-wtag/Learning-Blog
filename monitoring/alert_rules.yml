@@ -1,0 +1,29 @@
+groups:
+  - name: application-health
+    rules:
+      - alert: BackendAppHealthy
+        expr: up{job="learning-blog-app"} == 1
+        for: 1m
+        labels:
+          severity: info
+        annotations:
+          summary: "Backend application is HEALTHY"
+          description: "FastAPI backend on port 8000 is up and responding normally."
+
+      - alert: BackendAppDown
+        expr: up{job="learning-blog-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend application is DOWN"
+          description: "Prometheus cannot reach the FastAPI backend on port 8000 for over 1 minute."
+
+      - alert: BackendHighErrorRate
+        expr: rate(http_requests_total{job="learning-blog-app", status=~"5.."}[1m]) > 0.1
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "High 5xx error rate on Backend"
+          description: "Backend is returning HTTP 5xx errors at {{ $value | printf \"%.2f\" }} req/s."
