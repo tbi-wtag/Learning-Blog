@@ -8,4 +8,4 @@ data:
   POSTGRES_DB: "app_db"
   POSTGRES_HOST: "learning-db-service"
   POSTGRES_PORT: "5432"
-  VITE_API_URL: "http://localhost:8000"
+  VITE_API_URL: "http://localhost:8080"

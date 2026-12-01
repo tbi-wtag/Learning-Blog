@@ -19,11 +19,11 @@ variable "db_password" {
 variable "backend_image_tag" {
   description = "Docker image tag for tejalb29/learning-backend-blog"
   type        = string
-  default     = "v1.1"
+  default     = "lastest"
 }
 
 variable "frontend_image_tag" {
   description = "Docker image tag for tejalb29/learning-frontend-blog"
   type        = string
-  default     = "v1.0"
+  default     = "latest"
 }
