@@ -10,3 +10,6 @@ terraform.tfvars
 
 # Ignore downloaded provider plugins
 .terraform/
+
+# Local Helm secrets (do not commit passwords)
+learning-blog/secrets.yaml

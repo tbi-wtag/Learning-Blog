@@ -7,8 +7,8 @@ configmap:
   REDIS_PORT: "6379"
 
 secrets:
-  dbPassword: "abc123"
-  redisPassword: "redisPassword123"
+  dbPassword: ""
+  redisPassword: ""
 
 backend:
   name: learning-backend
