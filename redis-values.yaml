@@ -1,0 +1,11 @@
+architecture: standalone
+
+auth:
+  enabled: true
+  password: "redisPassword123"
+
+master:
+  persistence:
+    enabled: false
+
+    

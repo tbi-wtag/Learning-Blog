@@ -16,6 +16,12 @@ variable "db_password" {
   sensitive   = true
 }
 
+variable "redis_password" {
+  description = "Redis password injected into secrets.redisPassword"
+  type        = string
+  sensitive   = true
+}
+
 variable "backend_image_tag" {
   description = "Docker image tag for tejalb29/learning-backend-blog"
   type        = string

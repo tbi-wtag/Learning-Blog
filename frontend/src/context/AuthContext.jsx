@@ -3,7 +3,6 @@ import client from '../api/client';
 
 const AuthContext = createContext();
 
-// Helper function to decode JWT payload safely without extra libraries
 const parseJwt = (token) => {
   try {
     const base64Url = token.split('.')[1];
@@ -27,16 +26,29 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     if (token) {
       localStorage.setItem('token', token);
-      const decoded = parseJwt(token);
-      setUser(decoded);
+      setUser(parseJwt(token));
     } else {
       localStorage.removeItem('token');
       setUser(null);
     }
   }, [token]);
 
+  // On initial page load: if JWT token is missing/expired, check 24-hour Redis cache
+  useEffect(() => {
+    const cachedUsername = localStorage.getItem('cached_username');
+    if (!token && cachedUsername) {
+      client
+        .post('/auth/auto-login', { username: cachedUsername })
+        .then((res) => {
+          setToken(res.data.access_token);
+        })
+        .catch(() => {
+          localStorage.removeItem('cached_username');
+        });
+    }
+  }, []);
+
   const login = async (username, password) => {
-    // FastAPI OAuth2PasswordRequestForm expects form-data encoding
     const formData = new FormData();
     formData.append('username', username);
     formData.append('password', password);
@@ -44,6 +56,7 @@ export const AuthProvider = ({ children }) => {
     const res = await client.post('/auth/login', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
+    localStorage.setItem('cached_username', username);
     setToken(res.data.access_token);
   };
 
@@ -52,7 +65,16 @@ export const AuthProvider = ({ children }) => {
     await login(username, password);
   };
 
-  const logout = () => {
+  const logout = async () => {
+    const cachedUsername = localStorage.getItem('cached_username');
+    if (cachedUsername) {
+      try {
+        await client.post('/auth/logout', { username: cachedUsername });
+      } catch (e) {
+        // Ignore network errors on logout
+      }
+    }
+    localStorage.removeItem('cached_username');
     setToken(null);
   };
 

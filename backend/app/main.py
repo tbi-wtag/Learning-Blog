@@ -5,12 +5,14 @@ from fastapi.security import OAuth2PasswordRequestForm
 from prometheus_fastapi_instrumentator import Instrumentator
 
 from app.database import pool
+from app.redis_client import redis_client
 from app.routers import auth, resources
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await pool.open()  
     yield
+    await redis_client.aclose()
     await pool.close() 
 
 app = FastAPI(title="Learning Resource Sharing API", lifespan=lifespan)
@@ -41,4 +43,5 @@ def read_root():
 async def health(): 
     async with pool.connection() as conn:
         await conn.execute("SELECT 1")
-    return {"status": "ok", "database": "connected"}
+        redis_ok = await redis_client.ping()
+    return {"status": "ok", "database": "connected", "redis": redis_ok}

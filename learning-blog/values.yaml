@@ -3,9 +3,12 @@ configmap:
   POSTGRES_DB: "app_db"
   POSTGRES_PORT: "5432"
   POSTGRES_USER: "user"
+  REDIS_HOST: "learning-blog-redis-master"
+  REDIS_PORT: "6379"
 
 secrets:
   dbPassword: "abc123"
+  redisPassword: "redisPassword123"
 
 backend:
   name: learning-backend
